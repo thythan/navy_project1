@@ -1,0 +1,599 @@
+
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f6fa;
+            color: #263445;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        /* Header */
+        .header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 30px;
+            color: #17365d;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        /* Card */
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e8edf3;
+        }
+
+        .card-title {
+            font-size: 19px;
+            font-weight: 600;
+            color: #17365d;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        /* Form */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #394b60;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #dce2e9;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: #245b96;
+            box-shadow: 0 0 0 3px rgba(36,91,150,0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        /* Buttons */
+        button {
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.88;
+            transform: translateY(-1px);
+        }
+
+        .save {
+            background: #173f70;
+            color: white;
+        }
+
+        .cancel {
+            background: #e8edf3;
+            color: #43546a;
+        }
+
+        .edit {
+            background: #e5efff;
+            color: #245b96;
+            padding: 8px 13px;
+        }
+
+        .del {
+            background: #fff0f0;
+            color: #c0392b;
+            padding: 8px 13px;
+        }
+
+        /* Table */
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        thead {
+            background: #17365d;
+            color: white;
+        }
+
+        th, td {
+            padding: 15px 16px;
+            text-align: left;
+            font-size: 14px;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        th {
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #f7f9fc;
+        }
+
+        td {
+            color: #4b5c70;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .student-image,
+        .image-preview {
+            width: 56px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .image-preview[hidden] {
+            display: none;
+        }
+
+        .image-help {
+            color: #718096;
+            font-size: 12px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #929eac;
+            padding: 25px;
+        }
+
+        .status-message {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #c0392b;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 25px 12px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <h1>Student Management System</h1>
+        <p>Manage student information efficiently and professionally.</p>
+    </div>
+
+    <!-- Student Form -->
+    <div class="card">
+
+        <div class="card-title" id="formTitle">
+            Student Information
+        </div>
+
+        <form id="form">
+
+            <input type="hidden" id="id">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        placeholder="Enter student name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Enter email address"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input
+                        type="tel"
+                        id="phone"
+                        placeholder="Enter phone number"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="image">Student Photo</label>
+                    <input
+                        type="file"
+                        id="image"
+                        accept="image/jpeg,image/png,image/gif,image/webp"
+                    >
+                    <span class="image-help">JPEG, PNG, GIF, or WebP (max 5 MB)</span>
+                    <img id="imagePreview" class="image-preview" alt="Student photo preview" hidden>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="save" id="saveBtn">
+                    + Add Student
+                </button>
+
+                <button
+                    type="button"
+                    class="cancel"
+                    id="cancelBtn"
+                    style="display:none"
+                >
+                    Cancel
+                </button>
+            </div>
+
+            <div id="message" class="status-message"></div>
+
+        </form>
+    </div>
+
+    <!-- Student Table -->
+    <div class="card">
+
+        <div class="card-title">
+            Student List
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Photo</th>
+                        <th>Full Name</th>
+                        <th>Email Address</th>
+                        <th>Phone Number</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="list">
+                    <tr>
+                        <td colspan="6" class="empty">
+                            Loading student data...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const API = '/api/students';
+
+    const $ = (id) => document.getElementById(id);
+    let previewObjectUrl = null;
+    let savedImageUrl = null;
+
+    function showImagePreview(src, isObjectUrl = false) {
+        if (previewObjectUrl) {
+            URL.revokeObjectURL(previewObjectUrl);
+        }
+        previewObjectUrl = isObjectUrl ? src : null;
+        $('imagePreview').src = src;
+        $('imagePreview').hidden = false;
+    }
+
+    function clearImagePreview() {
+        if (previewObjectUrl) {
+            URL.revokeObjectURL(previewObjectUrl);
+            previewObjectUrl = null;
+        }
+        $('imagePreview').removeAttribute('src');
+        $('imagePreview').hidden = true;
+    }
+
+    $('image').addEventListener('change', () => {
+        const file = $('image').files[0];
+        if (file) {
+            showImagePreview(URL.createObjectURL(file), true);
+        } else if (savedImageUrl) {
+            showImagePreview(savedImageUrl);
+        } else {
+            clearImagePreview();
+        }
+    });
+
+    // Escape HTML
+    function esc(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[char]);
+    }
+
+    // Show message
+    function showMessage(message, isError = false) {
+        $('message').textContent = message;
+        $('message').style.color = isError ? '#c0392b' : '#218838';
+    }
+
+    // Load students
+    async function load() {
+        try {
+            const res = await fetch(API);
+            const data = await res.json();
+
+            if (!res.ok || !Array.isArray(data)) {
+                throw new Error(data.error || 'Unable to load students');
+            }
+
+            if (data.length === 0) {
+                $('list').innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty">
+                            No student records found.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            $('list').innerHTML = data.map(s => `
+                <tr>
+                    <td>${esc(s.id)}</td>
+                    <td>${s.image_url
+                        ? `<img class="student-image" src="${esc(s.image_url)}" alt="Photo of ${esc(s.name)}">`
+                        : '-'}</td>
+                    <td>${esc(s.name)}</td>
+                    <td>${esc(s.email)}</td>
+                    <td>${esc(s.phone || '-')}</td>
+                    <td>
+                        <div class="actions">
+                            <button
+                                class="edit"
+                                onclick="editStudent(${JSON.stringify(s.id)})">
+                                Edit
+                            </button>
+
+                            <button
+                                class="del"
+                                onclick="removeStudent(${JSON.stringify(s.id)})">
+                                Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+        } catch (error) {
+            console.error(error);
+
+            $('list').innerHTML = `
+                <tr>
+                    <td colspan="6" class="empty">
+                        ${esc(error.message)}
+                    </td>
+                </tr>
+            `;
+        }
+    }
+
+    // Add or Update student
+    $('form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const id = $('id').value;
+
+        const body = new FormData();
+        body.append('name', $('name').value.trim());
+        body.append('email', $('email').value.trim());
+        body.append('phone', $('phone').value.trim());
+        if ($('image').files[0]) {
+            body.append('image', $('image').files[0]);
+        }
+
+        try {
+            const res = await fetch(
+                id ? `${API}/${encodeURIComponent(id)}` : API,
+                {
+                    method: id ? 'PUT' : 'POST',
+                    body
+                }
+            );
+
+            const result = await res.json();
+
+            if (!res.ok) {
+                throw new Error(result.error || 'Operation failed');
+            }
+
+            showMessage(
+                id ? 'Student updated successfully!' :
+                     'Student added successfully!'
+            );
+
+            resetForm();
+            await load();
+
+        } catch (error) {
+            showMessage(error.message, true);
+        }
+    });
+
+    // Edit student
+    async function editStudent(id) {
+        try {
+            const res = await fetch(`${API}/${encodeURIComponent(id)}`);
+            const s = await res.json();
+
+            if (!res.ok) {
+                throw new Error(s.error || 'Student not found');
+            }
+
+            $('id').value = s.id;
+            $('name').value = s.name;
+            $('email').value = s.email;
+            $('phone').value = s.phone || '';
+            $('image').value = '';
+            savedImageUrl = s.image_url || null;
+            if (s.image_url) {
+                showImagePreview(s.image_url);
+            } else {
+                clearImagePreview();
+            }
+
+            $('saveBtn').textContent = 'Update Student';
+            $('cancelBtn').style.display = 'inline-block';
+            $('formTitle').textContent = 'Update Student Information';
+
+            $('name').focus();
+
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+
+        } catch (error) {
+            showMessage(error.message, true);
+        }
+    }
+
+    // Delete student
+    async function removeStudent(id) {
+        if (!confirm('Are you sure you want to delete this student?')) {
+            return;
+        }
+
+        try {
+            const res = await fetch(
+                `${API}/${encodeURIComponent(id)}`,
+                { method: 'DELETE' }
+            );
+
+            if (!res.ok) {
+                throw new Error('Failed to delete student');
+            }
+
+            showMessage('Student deleted successfully!');
+            await load();
+
+            if ($('id').value === String(id)) {
+                resetForm();
+            }
+
+        } catch (error) {
+            showMessage(error.message, true);
+        }
+    }
+
+    // Reset form
+    function resetForm() {
+        $('form').reset();
+        $('id').value = '';
+        savedImageUrl = null;
+        clearImagePreview();
+
+        $('saveBtn').textContent = '+ Add Student';
+        $('cancelBtn').style.display = 'none';
+        $('formTitle').textContent = 'Student Information';
+
+        $('message').textContent = '';
+    }
+
+    // Cancel editing
+    $('cancelBtn').addEventListener('click', resetForm);
+
+    // Initial loading
+    load();
+</script>
+
+</body>
+</html>
