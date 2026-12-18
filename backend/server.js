@@ -50,7 +50,6 @@ const uploadImage = multer({
 
 async function removeImage(imageUrl) {
   if (!imageUrl || !imageUrl.startsWith('/uploads/')) return;
-
   try {
     await fs.unlink(path.join(uploadDir, path.basename(imageUrl)));
   } catch (err) {
@@ -58,10 +57,30 @@ async function removeImage(imageUrl) {
   }
 }
 
+// Validate product fields coming from the form
+function parseProduct(body) {
+  const name = String(body.name ?? '').trim();
+  const category = String(body.category ?? '').trim();
+  const rawPrice = String(body.price ?? '').trim();
+  const price = Number(rawPrice);
+  const stock = Number(String(body.stock ?? '0').trim() || 0);
+
+  if (!name) return { error: 'Product name is required' };
+  if (rawPrice === '' || !Number.isFinite(price) || price < 0) {
+    return { error: 'Price must be a number, 0 or more' };
+  }
+  if (!Number.isInteger(stock) || stock < 0) {
+    return { error: 'Stock must be a whole number, 0 or more' };
+  }
+  return { value: { name, category: category || null, price: Math.round(price * 100) / 100, stock } };
+}
+
+// ---------- PRODUCTS (CRUD) ----------
+
 // READ all
-app.get('/api/students', async (req, res) => {
+app.get('/api/products', async (req, res) => {
   try {
-    const [rows] = await pool.query('SELECT * FROM students ORDER BY id DESC');
+    const [rows] = await pool.query('SELECT * FROM products ORDER BY id DESC');
     res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -69,10 +88,10 @@ app.get('/api/students', async (req, res) => {
 });
 
 // READ one
-app.get('/api/students/:id', async (req, res) => {
+app.get('/api/products/:id', async (req, res) => {
   try {
-    const [rows] = await pool.query('SELECT * FROM students WHERE id = ?', [req.params.id]);
-    if (rows.length === 0) return res.status(404).json({ error: 'Not found' });
+    const [rows] = await pool.query('SELECT * FROM products WHERE id = ?', [req.params.id]);
+    if (rows.length === 0) return res.status(404).json({ error: 'Product not found' });
     res.json(rows[0]);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -80,20 +99,20 @@ app.get('/api/students/:id', async (req, res) => {
 });
 
 // CREATE
-app.post('/api/students', uploadImage.single('image'), async (req, res) => {
-  const { name, email, phone } = req.body;
-  if (!name || !email) {
-    await removeImage(req.file && `/uploads/${req.file.filename}`);
-    return res.status(400).json({ error: 'name and email are required' });
+app.post('/api/products', uploadImage.single('image'), async (req, res) => {
+  const imageUrl = req.file ? `/uploads/${req.file.filename}` : null;
+  const { value, error } = parseProduct(req.body);
+  if (error) {
+    await removeImage(imageUrl);
+    return res.status(400).json({ error });
   }
 
-  const imageUrl = req.file ? `/uploads/${req.file.filename}` : null;
   try {
     const [result] = await pool.query(
-      'INSERT INTO students (name, email, phone, image_url) VALUES (?, ?, ?, ?)',
-      [name, email, phone || null, imageUrl]
+      'INSERT INTO products (name, category, price, stock, image_url) VALUES (?, ?, ?, ?, ?)',
+      [value.name, value.category, value.price, value.stock, imageUrl]
     );
-    res.status(201).json({ id: result.insertId, name, email, phone, image_url: imageUrl });
+    res.status(201).json({ id: result.insertId, ...value, image_url: imageUrl });
   } catch (err) {
     await removeImage(imageUrl);
     res.status(500).json({ error: err.message });
@@ -101,34 +120,31 @@ app.post('/api/students', uploadImage.single('image'), async (req, res) => {
 });
 
 // UPDATE
-app.put('/api/students/:id', uploadImage.single('image'), async (req, res) => {
-  const { name, email, phone } = req.body;
+app.put('/api/products/:id', uploadImage.single('image'), async (req, res) => {
   const newImageUrl = req.file ? `/uploads/${req.file.filename}` : null;
-  if (!name || !email) {
+  const { value, error } = parseProduct(req.body);
+  if (error) {
     await removeImage(newImageUrl);
-    return res.status(400).json({ error: 'name and email are required' });
+    return res.status(400).json({ error });
   }
 
   try {
-    const [rows] = await pool.query(
-      'SELECT image_url FROM students WHERE id = ?',
-      [req.params.id]
-    );
+    const [rows] = await pool.query('SELECT image_url FROM products WHERE id = ?', [req.params.id]);
     if (rows.length === 0) {
       await removeImage(newImageUrl);
-      return res.status(404).json({ error: 'Not found' });
+      return res.status(404).json({ error: 'Product not found' });
     }
 
     await pool.query(
-      'UPDATE students SET name = ?, email = ?, phone = ?, image_url = COALESCE(?, image_url) WHERE id = ?',
-      [name, email, phone || null, newImageUrl, req.params.id]
+      `UPDATE products
+          SET name = ?, category = ?, price = ?, stock = ?, image_url = COALESCE(?, image_url)
+        WHERE id = ?`,
+      [value.name, value.category, value.price, value.stock, newImageUrl, req.params.id]
     );
     if (newImageUrl) await removeImage(rows[0].image_url);
     res.json({
       id: Number(req.params.id),
-      name,
-      email,
-      phone,
+      ...value,
       image_url: newImageUrl || rows[0].image_url,
     });
   } catch (err) {
@@ -138,16 +154,12 @@ app.put('/api/students/:id', uploadImage.single('image'), async (req, res) => {
 });
 
 // DELETE
-app.delete('/api/students/:id', async (req, res) => {
+app.delete('/api/products/:id', async (req, res) => {
   try {
-    const [rows] = await pool.query(
-      'SELECT image_url FROM students WHERE id = ?',
-      [req.params.id]
-    );
-    if (rows.length === 0) return res.status(404).json({ error: 'Not found' });
+    const [rows] = await pool.query('SELECT image_url FROM products WHERE id = ?', [req.params.id]);
+    if (rows.length === 0) return res.status(404).json({ error: 'Product not found' });
 
-    const [result] = await pool.query('DELETE FROM students WHERE id = ?', [req.params.id]);
-    if (result.affectedRows === 0) return res.status(404).json({ error: 'Not found' });
+    await pool.query('DELETE FROM products WHERE id = ?', [req.params.id]);
     await removeImage(rows[0].image_url);
     res.json({ message: 'Deleted' });
   } catch (err) {
@@ -155,27 +167,115 @@ app.delete('/api/students/:id', async (req, res) => {
   }
 });
 
-// Wait for MySQL and make sure the table exists
+// ---------- SALES ----------
+
+// SELL a product: reduce stock and record the sale (one transaction)
+app.post('/api/products/:id/sell', async (req, res) => {
+  const quantity = Number(req.body.quantity ?? 1);
+  if (!Number.isInteger(quantity) || quantity < 1) {
+    return res.status(400).json({ error: 'Quantity must be a whole number, 1 or more' });
+  }
+
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+
+    const [rows] = await conn.query(
+      'SELECT id, name, price, stock FROM products WHERE id = ? FOR UPDATE',
+      [req.params.id]
+    );
+    if (rows.length === 0) {
+      await conn.rollback();
+      return res.status(404).json({ error: 'Product not found' });
+    }
+
+    const product = rows[0];
+    if (product.stock < quantity) {
+      await conn.rollback();
+      return res.status(400).json({ error: `Not enough stock (only ${product.stock} left)` });
+    }
+
+    const unitPrice = Number(product.price);
+    const total = Math.round(unitPrice * quantity * 100) / 100;
+
+    await conn.query('UPDATE products SET stock = stock - ? WHERE id = ?', [quantity, product.id]);
+    const [result] = await conn.query(
+      'INSERT INTO sales (product_id, product_name, quantity, unit_price, total) VALUES (?, ?, ?, ?, ?)',
+      [product.id, product.name, quantity, unitPrice, total]
+    );
+
+    await conn.commit();
+    res.status(201).json({
+      id: result.insertId,
+      product_id: product.id,
+      product_name: product.name,
+      quantity,
+      unit_price: unitPrice,
+      total,
+      stock_left: product.stock - quantity,
+    });
+  } catch (err) {
+    await conn.rollback();
+    res.status(500).json({ error: err.message });
+  } finally {
+    conn.release();
+  }
+});
+
+// Sales summary + latest sales
+app.get('/api/sales', async (req, res) => {
+  try {
+    const [[summary]] = await pool.query(
+      `SELECT COUNT(*) AS orders,
+              COALESCE(SUM(quantity), 0) AS items,
+              COALESCE(SUM(total), 0) AS revenue
+         FROM sales`
+    );
+    const [sales] = await pool.query('SELECT * FROM sales ORDER BY id DESC LIMIT 50');
+    res.json({ summary, sales });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ---------- ERRORS ----------
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const status = err instanceof multer.MulterError ? 400 : (err.status || 500);
+  if (status >= 500) console.error(err);
+  res.status(status).json({
+    error: err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE'
+      ? 'Image must be 5 MB or smaller'
+      : err.message,
+  });
+});
+
+// ---------- STARTUP ----------
+// Wait for MySQL and make sure the tables exist
 async function initDb(retries = 30) {
   for (let i = 1; i <= retries; i++) {
     try {
       await pool.query(`
-        CREATE TABLE IF NOT EXISTS students (
+        CREATE TABLE IF NOT EXISTS products (
           id INT AUTO_INCREMENT PRIMARY KEY,
-          name VARCHAR(100) NOT NULL,
-          email VARCHAR(100) NOT NULL,
-          phone VARCHAR(20),
+          name VARCHAR(150) NOT NULL,
+          category VARCHAR(80),
+          price DECIMAL(10,2) NOT NULL DEFAULT 0,
+          stock INT NOT NULL DEFAULT 0,
           image_url VARCHAR(255),
           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )`);
-      const [columns] = await pool.query(
-        `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
-         WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'students' AND COLUMN_NAME = 'image_url'`,
-        [database]
-      );
-      if (columns.length === 0) {
-        await pool.query('ALTER TABLE students ADD COLUMN image_url VARCHAR(255)');
-      }
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS sales (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          product_id INT NULL,
+          product_name VARCHAR(150) NOT NULL,
+          quantity INT NOT NULL,
+          unit_price DECIMAL(10,2) NOT NULL,
+          total DECIMAL(12,2) NOT NULL,
+          sold_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL
+        )`);
       console.log('Database ready');
       return;
     } catch (err) {
@@ -196,14 +296,3 @@ fs.mkdir(uploadDir, { recursive: true })
     console.error('Backend initialization failed:', err);
     process.exit(1);
   });
-
-app.use((err, req, res, next) => {
-  if (res.headersSent) return next(err);
-  const status = err instanceof multer.MulterError ? 400 : (err.status || 500);
-  if (status >= 500) console.error(err);
-  res.status(status).json({
-    error: err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE'
-      ? 'Image must be 5 MB or smaller'
-      : err.message,
-  });
-});

@@ -1,17 +1,12 @@
-
 <!DOCTYPE html>
 <html lang="km">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Management System</title>
+    <title>Product Sales System</title>
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: "Segoe UI", Arial, sans-serif;
@@ -20,27 +15,29 @@
             padding: 40px 20px;
         }
 
-        .container {
-            max-width: 1100px;
-            margin: auto;
-        }
+        .container { max-width: 1100px; margin: auto; }
 
         /* Header */
-        .header {
-            margin-bottom: 30px;
-            text-align: center;
-        }
+        .header { margin-bottom: 30px; text-align: center; }
+        .header h1 { font-size: 30px; color: #17365d; margin-bottom: 8px; }
+        .header p { color: #718096; font-size: 14px; }
 
-        .header h1 {
-            font-size: 30px;
-            color: #17365d;
-            margin-bottom: 8px;
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
         }
-
-        .header p {
-            color: #718096;
-            font-size: 14px;
+        .stat {
+            background: #fff;
+            border: 1px solid #e8edf3;
+            border-radius: 12px;
+            padding: 18px 20px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
         }
+        .stat-label { font-size: 13px; color: #718096; margin-bottom: 6px; }
+        .stat-value { font-size: 24px; font-weight: 700; color: #17365d; }
 
         /* Card */
         .card {
@@ -51,7 +48,6 @@
             box-shadow: 0 3px 15px rgba(0,0,0,0.05);
             border: 1px solid #e8edf3;
         }
-
         .card-title {
             font-size: 19px;
             font-weight: 600;
@@ -64,21 +60,11 @@
         /* Form */
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             gap: 18px;
         }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        label {
-            font-size: 14px;
-            font-weight: 600;
-            color: #394b60;
-        }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        label { font-size: 14px; font-weight: 600; color: #394b60; }
 
         input {
             width: 100%;
@@ -89,17 +75,12 @@
             outline: none;
             transition: 0.2s;
         }
-
         input:focus {
             border-color: #245b96;
             box-shadow: 0 0 0 3px rgba(36,91,150,0.1);
         }
 
-        .form-actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 22px;
-        }
+        .form-actions { display: flex; gap: 10px; margin-top: 22px; }
 
         /* Buttons */
         button {
@@ -111,122 +92,66 @@
             font-weight: 600;
             transition: 0.2s;
         }
+        button:hover { opacity: 0.88; transform: translateY(-1px); }
 
-        button:hover {
-            opacity: 0.88;
-            transform: translateY(-1px);
-        }
-
-        .save {
-            background: #173f70;
-            color: white;
-        }
-
-        .cancel {
-            background: #e8edf3;
-            color: #43546a;
-        }
-
-        .edit {
-            background: #e5efff;
-            color: #245b96;
-            padding: 8px 13px;
-        }
-
-        .del {
-            background: #fff0f0;
-            color: #c0392b;
-            padding: 8px 13px;
-        }
+        .save   { background: #173f70; color: white; }
+        .cancel { background: #e8edf3; color: #43546a; }
+        .edit   { background: #e5efff; color: #245b96; padding: 8px 13px; }
+        .del    { background: #fff0f0; color: #c0392b; padding: 8px 13px; }
+        .sell   { background: #e6f6ea; color: #1e7e34; padding: 8px 13px; }
+        button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
 
         /* Table */
-        .table-wrapper {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 650px;
-        }
-
-        thead {
-            background: #17365d;
-            color: white;
-        }
-
+        .table-wrapper { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 760px; }
+        thead { background: #17365d; color: white; }
         th, td {
             padding: 15px 16px;
             text-align: left;
             font-size: 14px;
             border-bottom: 1px solid #edf0f4;
         }
+        th { font-weight: 600; white-space: nowrap; }
+        tbody tr:hover { background: #f7f9fc; }
+        td { color: #4b5c70; }
 
-        th {
-            font-weight: 600;
-            white-space: nowrap;
-        }
+        .actions { display: flex; gap: 8px; align-items: center; }
+        .qty { width: 64px; padding: 8px 10px; }
 
-        tbody tr:hover {
-            background: #f7f9fc;
-        }
-
-        td {
-            color: #4b5c70;
-        }
-
-        .actions {
-            display: flex;
-            gap: 8px;
-        }
-
-        .student-image,
-        .image-preview {
+        .product-image, .image-preview {
             width: 56px;
             height: 56px;
             object-fit: cover;
             border-radius: 8px;
         }
+        .image-preview[hidden] { display: none; }
+        .image-help { color: #718096; font-size: 12px; }
 
-        .image-preview[hidden] {
-            display: none;
-        }
-
-        .image-help {
-            color: #718096;
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
             font-size: 12px;
+            font-weight: 600;
         }
+        .badge.ok  { background: #e6f6ea; color: #1e7e34; }
+        .badge.low { background: #fff4e0; color: #b26a00; }
+        .badge.out { background: #fff0f0; color: #c0392b; }
 
-        .empty {
-            text-align: center;
-            color: #929eac;
-            padding: 25px;
-        }
-
-        .status-message {
-            margin-top: 12px;
-            font-size: 13px;
-            color: #c0392b;
-        }
+        .empty { text-align: center; color: #929eac; padding: 25px; }
+        .status-message { margin-top: 12px; font-size: 13px; color: #c0392b; }
 
         /* Responsive */
-        @media (max-width: 768px) {
-            body {
-                padding: 25px 12px;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .header h1 {
-                font-size: 24px;
-            }
-
-            .card {
-                padding: 18px;
-            }
+        @media (max-width: 900px) {
+            .form-grid { grid-template-columns: 1fr 1fr; }
+            .stats { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 600px) {
+            body { padding: 25px 12px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .stats { grid-template-columns: 1fr; }
+            .header h1 { font-size: 24px; }
+            .card { padding: 18px; }
         }
     </style>
 </head>
@@ -237,16 +162,22 @@
 
     <!-- Header -->
     <div class="header">
-        <h1>Student Management System</h1>
-        <p>Manage student information efficiently and professionally.</p>
+        <h1>Product Sales System</h1>
+        <p>Manage products, stock and sales in one place.</p>
     </div>
 
-    <!-- Student Form -->
+    <!-- Stats -->
+    <div class="stats">
+        <div class="stat"><div class="stat-label">Products</div><div class="stat-value" id="statProducts">0</div></div>
+        <div class="stat"><div class="stat-label">Items in stock</div><div class="stat-value" id="statStock">0</div></div>
+        <div class="stat"><div class="stat-label">Orders</div><div class="stat-value" id="statOrders">0</div></div>
+        <div class="stat"><div class="stat-label">Total revenue</div><div class="stat-value" id="statRevenue">$0.00</div></div>
+    </div>
+
+    <!-- Product Form -->
     <div class="card">
 
-        <div class="card-title" id="formTitle">
-            Student Information
-        </div>
+        <div class="card-title" id="formTitle">Product Information</div>
 
         <form id="form">
 
@@ -255,60 +186,37 @@
             <div class="form-grid">
 
                 <div class="form-group">
-                    <label for="name">Full Name</label>
-                    <input
-                        type="text"
-                        id="name"
-                        placeholder="Enter student name"
-                        required
-                    >
+                    <label for="name">Product Name</label>
+                    <input type="text" id="name" placeholder="Enter product name" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="email">Email Address</label>
-                    <input
-                        type="email"
-                        id="email"
-                        placeholder="Enter email address"
-                        required
-                    >
+                    <label for="category">Category</label>
+                    <input type="text" id="category" placeholder="e.g. Drink">
                 </div>
 
                 <div class="form-group">
-                    <label for="phone">Phone Number</label>
-                    <input
-                        type="tel"
-                        id="phone"
-                        placeholder="Enter phone number"
-                    >
+                    <label for="price">Price ($)</label>
+                    <input type="number" id="price" placeholder="0.00" min="0" step="0.01" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="image">Student Photo</label>
-                    <input
-                        type="file"
-                        id="image"
-                        accept="image/jpeg,image/png,image/gif,image/webp"
-                    >
+                    <label for="stock">Stock</label>
+                    <input type="number" id="stock" placeholder="0" min="0" step="1" value="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="image">Product Photo</label>
+                    <input type="file" id="image" accept="image/jpeg,image/png,image/gif,image/webp">
                     <span class="image-help">JPEG, PNG, GIF, or WebP (max 5 MB)</span>
-                    <img id="imagePreview" class="image-preview" alt="Student photo preview" hidden>
+                    <img id="imagePreview" class="image-preview" alt="Product photo preview" hidden>
                 </div>
 
             </div>
 
             <div class="form-actions">
-                <button type="submit" class="save" id="saveBtn">
-                    + Add Student
-                </button>
-
-                <button
-                    type="button"
-                    class="cancel"
-                    id="cancelBtn"
-                    style="display:none"
-                >
-                    Cancel
-                </button>
+                <button type="submit" class="save" id="saveBtn">+ Add Product</button>
+                <button type="button" class="cancel" id="cancelBtn" style="display:none">Cancel</button>
             </div>
 
             <div id="message" class="status-message"></div>
@@ -316,53 +224,91 @@
         </form>
     </div>
 
-    <!-- Student Table -->
+    <!-- Product Table -->
     <div class="card">
 
-        <div class="card-title">
-            Student List
-        </div>
+        <div class="card-title">Product List</div>
 
         <div class="table-wrapper">
-
             <table>
                 <thead>
                     <tr>
                         <th>ID</th>
                         <th>Photo</th>
-                        <th>Full Name</th>
-                        <th>Email Address</th>
-                        <th>Phone Number</th>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
-
                 <tbody id="list">
-                    <tr>
-                        <td colspan="6" class="empty">
-                            Loading student data...
-                        </td>
-                    </tr>
+                    <tr><td colspan="7" class="empty">Loading products...</td></tr>
                 </tbody>
-
             </table>
+        </div>
+    </div>
 
+    <!-- Sales History -->
+    <div class="card">
+
+        <div class="card-title">Recent Sales</div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Product</th>
+                        <th>Qty</th>
+                        <th>Unit Price</th>
+                        <th>Total</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody id="salesList">
+                    <tr><td colspan="6" class="empty">Loading sales...</td></tr>
+                </tbody>
+            </table>
         </div>
     </div>
 
 </div>
 
 <script>
-    const API = '/api/students';
+    const API = '/api/products';
+    const SALES_API = '/api/sales';
 
     const $ = (id) => document.getElementById(id);
     let previewObjectUrl = null;
     let savedImageUrl = null;
 
-    function showImagePreview(src, isObjectUrl = false) {
-        if (previewObjectUrl) {
-            URL.revokeObjectURL(previewObjectUrl);
+    const money = (value) => '$' + Number(value || 0).toFixed(2);
+
+    // Escape HTML
+    function esc(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[char]);
+    }
+
+    // Read JSON, but give a clear error when the server sent something else
+    async function readJson(res) {
+        try {
+            return await res.json();
+        } catch {
+            throw new Error(`Server error (${res.status})`);
         }
+    }
+
+    function showMessage(message, isError = false) {
+        $('message').textContent = message;
+        $('message').style.color = isError ? '#c0392b' : '#218838';
+    }
+
+    // ----- Image preview -----
+    function showImagePreview(src, isObjectUrl = false) {
+        if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
         previewObjectUrl = isObjectUrl ? src : null;
         $('imagePreview').src = src;
         $('imagePreview').hidden = false;
@@ -379,75 +325,53 @@
 
     $('image').addEventListener('change', () => {
         const file = $('image').files[0];
-        if (file) {
-            showImagePreview(URL.createObjectURL(file), true);
-        } else if (savedImageUrl) {
-            showImagePreview(savedImageUrl);
-        } else {
-            clearImagePreview();
-        }
+        if (file) showImagePreview(URL.createObjectURL(file), true);
+        else if (savedImageUrl) showImagePreview(savedImageUrl);
+        else clearImagePreview();
     });
 
-    // Escape HTML
-    function esc(value) {
-        return String(value ?? '').replace(/[&<>"']/g, char => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#39;'
-        })[char]);
+    // ----- Load products -----
+    function stockBadge(stock) {
+        if (stock <= 0) return '<span class="badge out">Out of stock</span>';
+        if (stock <= 5) return `<span class="badge low">${esc(stock)} left</span>`;
+        return `<span class="badge ok">${esc(stock)}</span>`;
     }
 
-    // Show message
-    function showMessage(message, isError = false) {
-        $('message').textContent = message;
-        $('message').style.color = isError ? '#c0392b' : '#218838';
-    }
-
-    // Load students
-    async function load() {
+    async function loadProducts() {
         try {
             const res = await fetch(API);
-            const data = await res.json();
+            const data = await readJson(res);
 
             if (!res.ok || !Array.isArray(data)) {
-                throw new Error(data.error || 'Unable to load students');
+                throw new Error(data.error || 'Unable to load products');
             }
 
+            $('statProducts').textContent = data.length;
+            $('statStock').textContent = data.reduce((sum, p) => sum + Number(p.stock), 0);
+
             if (data.length === 0) {
-                $('list').innerHTML = `
-                    <tr>
-                        <td colspan="6" class="empty">
-                            No student records found.
-                        </td>
-                    </tr>
-                `;
+                $('list').innerHTML = '<tr><td colspan="7" class="empty">No products yet.</td></tr>';
                 return;
             }
 
-            $('list').innerHTML = data.map(s => `
+            $('list').innerHTML = data.map(p => `
                 <tr>
-                    <td>${esc(s.id)}</td>
-                    <td>${s.image_url
-                        ? `<img class="student-image" src="${esc(s.image_url)}" alt="Photo of ${esc(s.name)}">`
+                    <td>${esc(p.id)}</td>
+                    <td>${p.image_url
+                        ? `<img class="product-image" src="${esc(p.image_url)}" alt="Photo of ${esc(p.name)}">`
                         : '-'}</td>
-                    <td>${esc(s.name)}</td>
-                    <td>${esc(s.email)}</td>
-                    <td>${esc(s.phone || '-')}</td>
+                    <td>${esc(p.name)}</td>
+                    <td>${esc(p.category || '-')}</td>
+                    <td>${money(p.price)}</td>
+                    <td>${stockBadge(p.stock)}</td>
                     <td>
                         <div class="actions">
-                            <button
-                                class="edit"
-                                onclick="editStudent(${JSON.stringify(s.id)})">
-                                Edit
-                            </button>
-
-                            <button
-                                class="del"
-                                onclick="removeStudent(${JSON.stringify(s.id)})">
-                                Delete
-                            </button>
+                            <input type="number" class="qty" id="qty-${esc(p.id)}" value="1" min="1" step="1"
+                                   ${p.stock <= 0 ? 'disabled' : ''} aria-label="Quantity to sell">
+                            <button class="sell" ${p.stock <= 0 ? 'disabled' : ''}
+                                    onclick="sellProduct(${JSON.stringify(p.id)})">Sell</button>
+                            <button class="edit" onclick="editProduct(${JSON.stringify(p.id)})">Edit</button>
+                            <button class="del" onclick="removeProduct(${JSON.stringify(p.id)})">Delete</button>
                         </div>
                     </td>
                 </tr>
@@ -455,18 +379,50 @@
 
         } catch (error) {
             console.error(error);
-
-            $('list').innerHTML = `
-                <tr>
-                    <td colspan="6" class="empty">
-                        ${esc(error.message)}
-                    </td>
-                </tr>
-            `;
+            $('list').innerHTML = `<tr><td colspan="7" class="empty">${esc(error.message)}</td></tr>`;
         }
     }
 
-    // Add or Update student
+    // ----- Load sales -----
+    async function loadSales() {
+        try {
+            const res = await fetch(SALES_API);
+            const data = await readJson(res);
+
+            if (!res.ok || !data.summary) {
+                throw new Error(data.error || 'Unable to load sales');
+            }
+
+            $('statOrders').textContent = data.summary.orders;
+            $('statRevenue').textContent = money(data.summary.revenue);
+
+            if (data.sales.length === 0) {
+                $('salesList').innerHTML = '<tr><td colspan="6" class="empty">No sales yet.</td></tr>';
+                return;
+            }
+
+            $('salesList').innerHTML = data.sales.map(s => `
+                <tr>
+                    <td>#${esc(s.id)}</td>
+                    <td>${esc(s.product_name)}</td>
+                    <td>${esc(s.quantity)}</td>
+                    <td>${money(s.unit_price)}</td>
+                    <td><strong>${money(s.total)}</strong></td>
+                    <td>${esc(new Date(s.sold_at).toLocaleString())}</td>
+                </tr>
+            `).join('');
+
+        } catch (error) {
+            console.error(error);
+            $('salesList').innerHTML = `<tr><td colspan="6" class="empty">${esc(error.message)}</td></tr>`;
+        }
+    }
+
+    async function loadAll() {
+        await Promise.all([loadProducts(), loadSales()]);
+    }
+
+    // ----- Add or Update product -----
     $('form').addEventListener('submit', async (e) => {
         e.preventDefault();
 
@@ -474,125 +430,121 @@
 
         const body = new FormData();
         body.append('name', $('name').value.trim());
-        body.append('email', $('email').value.trim());
-        body.append('phone', $('phone').value.trim());
-        if ($('image').files[0]) {
-            body.append('image', $('image').files[0]);
-        }
+        body.append('category', $('category').value.trim());
+        body.append('price', $('price').value);
+        body.append('stock', $('stock').value);
+        if ($('image').files[0]) body.append('image', $('image').files[0]);
 
         try {
             const res = await fetch(
                 id ? `${API}/${encodeURIComponent(id)}` : API,
-                {
-                    method: id ? 'PUT' : 'POST',
-                    body
-                }
+                { method: id ? 'PUT' : 'POST', body }
             );
+            const result = await readJson(res);
 
-            const result = await res.json();
+            if (!res.ok) throw new Error(result.error || 'Operation failed');
 
-            if (!res.ok) {
-                throw new Error(result.error || 'Operation failed');
-            }
-
-            showMessage(
-                id ? 'Student updated successfully!' :
-                     'Student added successfully!'
-            );
-
+            const message = id ? 'Product updated successfully!' : 'Product added successfully!';
             resetForm();
-            await load();
+            showMessage(message);
+            await loadAll();
 
         } catch (error) {
             showMessage(error.message, true);
         }
     });
 
-    // Edit student
-    async function editStudent(id) {
+    // ----- Edit -----
+    async function editProduct(id) {
         try {
             const res = await fetch(`${API}/${encodeURIComponent(id)}`);
-            const s = await res.json();
+            const p = await readJson(res);
 
-            if (!res.ok) {
-                throw new Error(s.error || 'Student not found');
-            }
+            if (!res.ok) throw new Error(p.error || 'Product not found');
 
-            $('id').value = s.id;
-            $('name').value = s.name;
-            $('email').value = s.email;
-            $('phone').value = s.phone || '';
+            $('id').value = p.id;
+            $('name').value = p.name;
+            $('category').value = p.category || '';
+            $('price').value = p.price;
+            $('stock').value = p.stock;
             $('image').value = '';
-            savedImageUrl = s.image_url || null;
-            if (s.image_url) {
-                showImagePreview(s.image_url);
-            } else {
-                clearImagePreview();
-            }
+            savedImageUrl = p.image_url || null;
+            if (p.image_url) showImagePreview(p.image_url);
+            else clearImagePreview();
 
-            $('saveBtn').textContent = 'Update Student';
+            $('saveBtn').textContent = 'Update Product';
             $('cancelBtn').style.display = 'inline-block';
-            $('formTitle').textContent = 'Update Student Information';
+            $('formTitle').textContent = 'Update Product Information';
+            $('message').textContent = '';
 
             $('name').focus();
-
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
 
         } catch (error) {
             showMessage(error.message, true);
         }
     }
 
-    // Delete student
-    async function removeStudent(id) {
-        if (!confirm('Are you sure you want to delete this student?')) {
-            return;
-        }
+    // ----- Delete -----
+    async function removeProduct(id) {
+        if (!confirm('Are you sure you want to delete this product?')) return;
 
         try {
-            const res = await fetch(
-                `${API}/${encodeURIComponent(id)}`,
-                { method: 'DELETE' }
-            );
-
+            const res = await fetch(`${API}/${encodeURIComponent(id)}`, { method: 'DELETE' });
             if (!res.ok) {
-                throw new Error('Failed to delete student');
+                const result = await readJson(res);
+                throw new Error(result.error || 'Failed to delete product');
             }
 
-            showMessage('Student deleted successfully!');
-            await load();
-
-            if ($('id').value === String(id)) {
-                resetForm();
-            }
+            if ($('id').value === String(id)) resetForm();
+            showMessage('Product deleted successfully!');
+            await loadAll();
 
         } catch (error) {
             showMessage(error.message, true);
         }
     }
 
-    // Reset form
+    // ----- Sell -----
+    async function sellProduct(id) {
+        const quantity = Number($('qty-' + id).value);
+
+        try {
+            const res = await fetch(`${API}/${encodeURIComponent(id)}/sell`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ quantity })
+            });
+            const result = await readJson(res);
+
+            if (!res.ok) throw new Error(result.error || 'Sale failed');
+
+            showMessage(`Sold ${result.quantity} x ${result.product_name} = ${money(result.total)}`);
+            await loadAll();
+
+        } catch (error) {
+            showMessage(error.message, true);
+        }
+    }
+
+    // ----- Reset / cancel -----
     function resetForm() {
         $('form').reset();
         $('id').value = '';
+        $('stock').value = 0;
         savedImageUrl = null;
         clearImagePreview();
 
-        $('saveBtn').textContent = '+ Add Student';
+        $('saveBtn').textContent = '+ Add Product';
         $('cancelBtn').style.display = 'none';
-        $('formTitle').textContent = 'Student Information';
-
+        $('formTitle').textContent = 'Product Information';
         $('message').textContent = '';
     }
 
-    // Cancel editing
     $('cancelBtn').addEventListener('click', resetForm);
 
     // Initial loading
-    load();
+    loadAll();
 </script>
 
 </body>
